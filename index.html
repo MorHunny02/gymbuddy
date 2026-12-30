@@ -111,7 +111,7 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:p
 .prev{display:block;margin:auto}.sw{padding:0 7px!important}.sw i{display:block;width:30px;height:30px;border-radius:50%}
 #medbox{display:grid;gap:4px}#medbox .edit{background:var(--card)}#medbox+form{border-top:1px solid var(--line);padding-top:14px}
 /* Begrüßung */
-#hi{font-size:27px;line-height:1.12;text-wrap:balance;overflow-wrap:anywhere}#gear{flex:none;align-self:flex-start;border-radius:50%}
+#hi{font-size:27px;line-height:1.12;text-wrap:balance;overflow-wrap:anywhere}.ich{flex:none;align-self:flex-start;display:grid;justify-items:center;gap:6px}#gear{border-radius:50%}#schritte{font-size:13px;line-height:1.15;color:var(--soft);text-align:center}#schritte b{display:block;font:700 19px/1.1 "Barlow Condensed",sans-serif;color:var(--ink)}
 #gear .kopf{display:block;width:56px;height:56px;background:var(--card);box-shadow:0 0 0 2px var(--c-wahl,var(--blue))}.profil{display:flex;align-items:center;gap:14px}.profil .kopf{width:92px;height:92px;background:var(--bg)}.profil .g{flex:1}
 #farbgo,#figgo{margin-top:12px}
 /* Figur, Fenster */
@@ -209,7 +209,7 @@ h1.lang{font-size:30px;overflow-wrap:anywhere;margin-bottom:4px}#treffer b,.mahl
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="farben.css?v=c06f01c3b8">
-<link rel="stylesheet" href="marke.css?v=ef837f1755"><link rel="stylesheet" href="fein.css?v=4b6b58eb6f"><link rel="stylesheet" href="web.css?v=0bb56f45aa"><link rel="preload" as="image" href="logo.svg">
+<link rel="stylesheet" href="marke.css?v=ef837f1755"><link rel="stylesheet" href="fein.css?v=4b6b58eb6f"><link rel="stylesheet" href="web.css?v=2c58b0f55b"><link rel="preload" as="image" href="logo.svg">
 <script src="farben.js?v=c0d745d2a8"></script><script src="uebungen.js?v=92b23e2fd5"></script><script src="gym.js?v=248ae368e6"></script></head><body>
 <div class="app">
 <div id="splash" aria-hidden="true"><b>Gymbuddy</b><img src="logo.svg" alt=""></div>
@@ -245,7 +245,7 @@ h1.lang{font-size:30px;overflow-wrap:anywhere;margin-bottom:4px}#treffer b,.mahl
   <div id="quelle" hidden><details class="quelle"><summary>Woher kommen die Nährwerte?</summary><p class="soft">Grundlebensmittel und Gerichte: <a href="https://www.blsdb.de">Bundeslebensmittelschlüssel 4.0</a>, Max Rubner-Institut 2025, <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>. Auszug, gerundet und teils umbenannt, nicht vom Max Rubner-Institut herausgegeben. Kalorien aus den Nährstoffen berechnet, Portionsgrößen geschätzt.</p><p class="soft">Produkte und Strichcodes: <a href="https://de.openfoodfacts.org">Open Food Facts</a>, von Nutzern eingetragen, Stand Dezember 2026. Die Auswahl steht wie das Original unter der <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>.</p></details></div>
  </section>
  <section aria-label="Start">
-  <div class="top"><h1 id="hi"></h1><button id="gear" aria-label="Profil und Einstellungen"></button></div>
+  <div class="top"><h1 id="hi"></h1><div class="ich"><button id="gear" aria-label="Profil und Einstellungen"></button><p id="schritte" hidden></p></div></div>
   <div class="cal"><button class="head" id="opencal"><h1 id="date"></h1><span>Kalender</span></button>
    <div class="week" id="week"></div><div class="today" id="today"></div><ul class="agenda" id="agenda"></ul></div>
   <div class="card offenk" id="offenk" hidden></div>
@@ -281,4 +281,4 @@ h1.lang{font-size:30px;overflow-wrap:anywhere;margin-bottom:4px}#treffer b,.mahl
 <div id="ruhe" hidden><div class="rz"><small>Satzpause</small><b id="ruhez" role="timer"></b></div><button data-ruhe="-15" aria-label="15 Sekunden weniger">−15</button><button data-ruhe="15" aria-label="15 Sekunden mehr">+15</button><button data-ruhe="0">Weiter</button><i id="ruheb"></i></div>
 <div class="toast" id="toast" role="status" hidden></div>
 </div>
-<script src="konfig.js?v=393333c601"></script><script src="konto.js?v=eb8deee15d"></script><script src="app.js?v=2486c63ae8"></script></body></html>
+<script src="konfig.js?v=393333c601"></script><script src="konto.js?v=15a0925356"></script><script src="app.js?v=bfd706c3c0"></script></body></html>

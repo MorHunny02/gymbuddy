@@ -262,6 +262,8 @@ const liste=(c,l,lang)=>{const mx=Math.max(1,...l.map(p=>p.s.sum));return `<ul c
 /* Eigenes Profilbild oben rechts. Das letzte Aussehen liegt im Browser, damit es beim Öffnen sofort stimmt */
 let bildAlt='';
 function profilbild(){
+ /* Schritte von heute aus Apple Health. Ohne Wert für heute steht dort nichts */
+ const t=real.days[key(day0())],n=t?.st??t?.ext?.apple?.st,z=$('schritte');z.hidden=!(isNum(n)&&n>0);if(!z.hidden)z.innerHTML=GBWEB.schritte(`<b>${de(Math.round(n))}</b>${Math.round(n)===1?'Schritt':'Schritte'}`);
  let p={look:real.prof.look,fem:real.prof.sex==='w'};
  if(H.state==='ok')try{localStorage.setItem('profilbild',JSON.stringify(p))}catch{}
  else try{p=JSON.parse(localStorage.getItem('profilbild'))||p}catch{}

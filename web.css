@@ -5,3 +5,4 @@
 #konto .kcode{font:700 min(24px,6.1vw)/1.35 "Barlow Condensed","Arial Narrow",sans-serif;white-space:nowrap;text-align:center;margin:14px 0;padding:14px 8px;border-radius:14px;background:var(--bg);-webkit-user-select:all;user-select:all}
 #konto .card .ghost.wide,#konto .klink{margin-top:12px;width:100%}#konto .card p+p{margin-top:8px}#konto .klink{display:grid;place-items:center;text-decoration:none}#konto details p,#konto details .linkfeld{margin-top:10px}#konto .linkfeld{width:100%}
 #gbnetz{background:#ffc933;color:#15171c;font-size:14px;font-weight:600;text-align:center;padding:5px 12px;flex:none}
+#schritte a{display:block;min-width:56px;min-height:44px;color:inherit;text-decoration:none}#schritte small{display:block;font-size:12px}
