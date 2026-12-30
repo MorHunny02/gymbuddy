@@ -116,9 +116,7 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:p
 #farbgo,#figgo{margin-top:12px}
 /* Figur, Fenster */
 .prev{height:250px;overflow:visible}.prevbox{position:sticky;top:-16px;z-index:1;background:var(--bg);padding:10px 0 8px;margin:-10px 0 0}
-.probe label{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:12px;min-height:44px;color:var(--ink);font-size:16px}
-.probe{margin-top:10px}.probe label{color:#15171c;grid-template-columns:158px minmax(0,1fr)}
-input[type=range]{height:44px;padding:0;border:0;background:none;accent-color:var(--s0);touch-action:pan-y}.probe input[type=range]{accent-color:#15171c}
+input[type=range]{height:44px;padding:0;border:0;background:none;accent-color:var(--s0);touch-action:pan-y}
 .sw i{display:grid!important;place-items:center;font:600 11px Barlow,sans-serif;color:#fff}
 .layer.fenster{background:#000000b3;justify-content:flex-start;padding:40px 0 0}.blatt{background:var(--card);border-radius:26px 26px 0 0;padding:18px 16px 28px;display:grid;gap:14px;margin-top:auto}.blatt .home,.blatt .ghost{background:var(--bg)}
 #meds .ok{flex:none}.rows .ok{flex:none}
@@ -218,13 +216,12 @@ h1.lang{font-size:30px;overflow-wrap:anywhere;margin-bottom:4px}#treffer b,.mahl
 <main id="main" aria-label="Bereiche">
  <section aria-label="Gesundheit">
   <div class="top"><h1>Gesundheit</h1><button class="home" data-go="2">Start</button></div>
-  <div class="card demo" id="demobar" hidden><p><b>Das sind Beispielwerte.</b> Nichts davon wird gespeichert.</p><div class="chips"><button data-kind="Sehr schlank">Sehr schlank</button><button data-kind="Schlank">Schlank</button><button data-kind="Sportlich">Sportlich</button><button data-kind="Muskulös">Muskulös</button><button data-kind="Bodybuilder">Bodybuilder</button><button data-kind="Weich">Weich</button><button data-kind="Kräftig">Kräftig</button><button data-kind="Sehr kräftig">Sehr kräftig</button></div><div class="probe" id="probe"></div><p class="soft">Das passiert, wenn du viel trainierst und stärker wirst:</p><div class="chips"><button data-fort="beine">Beine</button><button data-fort="arme">Arme</button><button data-fort="brust,schultern">Brust und Schultern</button><button data-fort="ruecken">Rücken</button><button data-fort="bauch">Bauch</button></div><button class="cta" id="demooff">Zu meinen Werten</button></div>
   <div class="card me">
    <div class="kopfz"><div class="seg" id="seiten" role="group" aria-label="Ansicht"></div><button id="fortgo" aria-label="Trainingsfortschritt ansehen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-9M15 6h6v6"/></svg></button></div>
    <div class="body"><div class="tags" id="tagl"></div><svg id="fig" viewBox="20 26 160 368" aria-hidden="true"></svg><div class="tags r" id="tagr"></div></div>
    <p class="soft" id="fighint"></p>
    <div id="last"></div>
-   <div class="chips mid"><button id="lookgo">Figur gestalten</button><button id="demoon">Beispiel ansehen</button></div>
+   <div class="chips mid"><button id="lookgo">Figur gestalten</button></div>
   </div>
   <div class="card"><h2>Heute</h2><div class="vit" id="vit"></div></div>
   <div class="card" id="schlaf"></div>
@@ -284,4 +281,4 @@ h1.lang{font-size:30px;overflow-wrap:anywhere;margin-bottom:4px}#treffer b,.mahl
 <div id="ruhe" hidden><div class="rz"><small>Satzpause</small><b id="ruhez" role="timer"></b></div><button data-ruhe="-15" aria-label="15 Sekunden weniger">−15</button><button data-ruhe="15" aria-label="15 Sekunden mehr">+15</button><button data-ruhe="0">Weiter</button><i id="ruheb"></i></div>
 <div class="toast" id="toast" role="status" hidden></div>
 </div>
-<script src="konfig.js?v=dabcbcb500"></script><script src="konto.js?v=eb8deee15d"></script><script src="app.js?v=291e1c8c25"></script></body></html>
+<script src="konfig.js?v=dabcbcb500"></script><script src="konto.js?v=eb8deee15d"></script><script src="app.js?v=2486c63ae8"></script></body></html>

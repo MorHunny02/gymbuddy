@@ -1148,7 +1148,6 @@ function health(){
  $('vit').innerHTML=[['w','Gewicht',isNum(td.w)?de(td.w,1):null,'kg'],['sys','Blutdruck',bp,'mmHg'],['bz','Blutzucker',isNum(td.bz)?de(td.bz):null,'mg/dl'],['kf','Körperfett',isNum(td.kf)?de(td.kf,1):null,'%'],['mu','Muskelanteil',isNum(td.mu)?de(td.mu,1):null,'%'],['sl','Schlaf',isNum(td.sl)?hm(td.sl):null,'Stunden']].map(([f,t,v,u])=>`<button data-part="${f==='sl'?'sl':'kopf'}" data-focus="${f}"><small>${t}</small>${v?`<b>${v}</b><small>${u}</small>`:'<b class="none">Eintragen</b>'}</button>`).join('');
  malMeds();
  lastKarte();schlafKarte();
- $('demobar').hidden=!H.demo;if(H.demo){probe();for(const x of document.querySelectorAll('[data-fort]'))x.setAttribute('aria-pressed',x.dataset.fort.split(',').every(k=>H.demo.fort?.[k]))}$('demoon').hidden=!!H.demo;
  $('hstate').textContent=H.demo?'':H.state==='ok'?'Deine Werte sind gespeichert und für andere Nutzer der App nicht sichtbar.':H.state==='load'?'Deine Werte werden geladen …':H.state==='slow'?'Deine Werte sind gerade nicht erreichbar. Ich versuche es weiter.':'Speichern geht hier gerade nicht. Prüf deine Internetverbindung.';
  chart();
 }
@@ -1264,13 +1263,6 @@ function savePart(){
  if(!jobs.length){$('perr').textContent='Du hast noch nichts geändert.';return}
  commit(jobs,'Gespeichert');
 }
-/* Beispiel zum Ansehen */
-const KINDS={'Sehr schlank':[58,9,40],Schlank:[70,12,43],Sportlich:[80,14,46,.35],Muskulös:[90,11,50,.7],Bodybuilder:[106,9,56,1],Weich:[84,27,35],Kräftig:[108,33,33],'Sehr kräftig':[138,42,29]};
-function demo(){
- const days={},N=400;for(let i=0;i<N;i++){const p=1-i/N,z=(a,f)=>Math.sin(i*f)*a+Math.sin(i*f*2.7+1)*a*.5,d=key(add(day0(),-i)),x={d,w:+(91-8.5*p+z(.5,.9)).toFixed(1),sys:Math.round(134-10*p+z(4,1.3)),dia:Math.round(86-6*p+z(3,1.1)),bz:Math.round(98-5*p+z(5,.8))};
-  if(i%7===0)Object.assign(x,{kf:+(27-8*p+z(.3,.4)).toFixed(1),mu:+(36+6*p+z(.2,.5)).toFixed(1),al:+(34+3*p).toFixed(1),ar:+(34.6+3*p).toFixed(1),br:+(104+2*p).toFixed(1),ba:+(101-11*p).toFixed(1),hu:+(106-5*p).toFixed(1),bl:+(59-p).toFixed(1),rb:+(59.5-p).toFixed(1),ual:+(27.5+1.5*p).toFixed(1),uar:+(28+1.5*p).toFixed(1),usl:+(38.5+p).toFixed(1),usr:+(39+p).toFixed(1)});days[d]=schlafDemo(x,i)}
- return{days,prof:{h:180,look:real.prof.look},meds:{a:{n:'Beispiel-Medikament',m:'1 Tablette',t:'morgens'}}};
-}
 document.addEventListener('click',e=>{
  const p=e.target.closest('[data-part]');if(p&&!main.inert){if(p.dataset.part==='sl'||UHR.includes(p.dataset.part)){openSheet({kind:'schlaf',date:p.dataset.date||key(day0()),vals:{},focus:p.dataset.part==='sl'?'':p.dataset.part});return}const f=p.dataset.focus||(p.dataset.part==='kopf'?'':p.dataset.part);openSheet({kind:'part',part:p.dataset.part,date:p.dataset.date||key(day0()),vals:{},focus:f});return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -1283,10 +1275,6 @@ document.addEventListener('click',e=>{
  else if(b.id==='lookgo')openSheet({kind:'look',look:{...LOOK0,...(real.prof.sex==='w'?{hair:1}:{}),...cur().prof.look}});
  else if(d.look){const [k,i]=d.look.split(',');H.sheet.look[k]=+i;neuSheet('l-'+k+i)}
  else if(b.id==='lsave')commit([[['','prof'],{look:H.sheet.look}]],'Gespeichert');
- else if(b.id==='demoon'){H.demo=demo();H.pick=null;H.off=0;health();document.querySelector('main>section').scrollTop=0}
- else if(b.id==='demooff'){H.demo=null;H.pick=null;H.off=0;health();ersterStart()}
- else if(d.fort){const f=H.demo.fort??={},ks=d.fort.split(','),an=!f[ks[0]];for(const k of ks)f[k]=an;health()}
- else if(d.kind){const [w,kf,mu,tr=0]=KINDS[d.kind];H.demo.fort=Object.fromEntries(Object.keys(BEREICH).map(k=>[k,tr]));Object.assign(H.demo.days[key(day0())],{w,kf,mu});health()}
 });
 document.addEventListener('input',e=>{const s=H.sheet,id=e.target.id;if(!s||$('sheet').hidden)return;if(id==='pdate'){if(e.target.value){s.date=e.target.value;s.vals={};sheet();$('pdate').focus()}}else if(id.startsWith('f-')&&s.vals){s.vals[id.slice(2)]=e.target.value;$('perr').textContent=''}});
 document.addEventListener('submit',e=>{
@@ -1912,9 +1900,6 @@ function lookSheet(s){
  <p class="err" id="perr" role="alert"></p><button class="cta" id="lsave">Speichern</button><button class="ghost" id="lwuerfel">Zufällige Figur</button>`;
 }
 const neuSheet=id=>{const y=$('sheet').scrollTop;sheet();$('sheet').scrollTop=y;$(id)?.focus({preventScroll:true})};
-document.addEventListener('input',e=>{const t=e.target;
- if(H.demo&&t.dataset.probe){const k=t.dataset.probe;if(k==='h')H.demo.prof.h=+t.value;else H.demo.days[key(day0())][k]=+t.value;now=target();health()}
-});
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,s=H.sheet;
  if(d.reiter){s.reiter=+d.reiter;neuSheet('lr'+d.reiter)}
  else if(b.id==='lwuerfel'){for(const [k,[,o]] of Object.entries(LOOK))if(k!=='skin'&&!(k==='beard'&&real.prof.sex==='w'))s.look[k]=Math.floor(Math.random()*o.length);neuSheet('lwuerfel')}
@@ -1953,9 +1938,6 @@ function heuteSheet(s){
  ${s.meds?`<h2>Schon genommen?</h2><ul class="rows" id="hmeds">${medZeilen()}</ul>`:''}
  ${s.werte?`<form id="pform" novalidate><h2>Deine Werte heute</h2>${feld('w')}<h3>Blutdruck</h3><div class="two">${feld('sys')}${feld('dia')}</div>${feld('bz')}<div class="two">${feld('kf')}${feld('mu')}</div><h2>Letzte Nacht</h2>${schlafFelder(s,td)}<p class="soft">Lass frei, was du nicht gemessen hast.</p><p class="err" id="perr" role="alert"></p><button class="cta">Speichern</button></form>`:'<p class="err" id="perr"></p>'}</div>`;
 }
-const PROBE=[['h','Größe',150,205,1],['w','Gewicht',45,160,1],['kf','Körperfett',6,50,1]];
-function probe(){for(const [k,t,a,b] of PROBE){const v=val(k),i=$('pr-'+k);if(!i){$('probe').insertAdjacentHTML('beforeend',`<label for="pr-${k}"><span>${t}: <b id="pv-${k}"></b></span><input type="range" id="pr-${k}" data-probe="${k}" min="${a}" max="${b}" step="1"></label>`)}
- $('pr-'+k).value=v;$('pv-'+k).textContent=show(k,v)}}
 /* ---------- Ende Aussehen, tägliches Fenster und Medikamente ---------- */
 /* ---------- Schlaf ---------- */
 /* Eine Nacht gehört zum Tag des Aufwachens. sl = Stunden, zu/auf = Uhrzeiten, sq = Qualität 1 bis 5, sv = Herkunft ('hand', später z. B. Apple Health). */
@@ -2046,11 +2028,6 @@ function schlafKarte(){
  }else h=`<p class="soft">${r?`${['','Im letzten Monat','Im letzten Jahr'][r]} ist`:'In den letzten sieben Tagen ist'} noch kein Schlaf eingetragen.</p>`;
  box.innerHTML=`<h2>Schlaf</h2><p class="read">${isNum(heute.sl)?`<span class="num">${hm(heute.sl)}</span> <span>Stunden letzte Nacht${heute.sq?', '+SQ[heute.sq-1].toLowerCase():''}${QUELLEN[heute.sv]?', von '+QUELLEN[heute.sv]:''}</span>`:'<span class="soft">Für letzte Nacht ist noch nichts eingetragen.</span>'}</p>${formText(tagesform(cur().days))}<button class="${isNum(heute.sl)?'ghost wide':'cta'}" id="sein" style="margin-top:12px" data-part="sl">${isNum(heute.sl)?'Letzte Nacht ändern':'Schlaf eintragen'}</button><div class="seg" role="group" aria-label="Zeitraum der Auswertung">${SZEIT.map(([t],i)=>`<button id="sr${i}" data-srange="${i}" aria-pressed="${i===r}">${t}</button>`).join('')}</div>${h}${l.length?'<button class="ghost" id="sverl">Verlauf ansehen</button>':''}`;
  if(f&&/^(sr\d|sein|sverl)$/.test(f))$(f)?.focus({preventScroll:true});
-}
-/* Beispielwerte */
-function schlafDemo(x,i){
- const w=(new Date(x.d+'T12:00').getDay()+6)%7,frei=w>4,zu=Math.round((1395+(frei?55:0)+Math.sin(i*1.7)*22+Math.sin(i*.31)*14)/5)*5%1440,auf=Math.round((390+(frei?95:0)+Math.sin(i*2.3)*16-Math.min(i,300)/12)/5)*5,z=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
- x.zu=z(zu);x.auf=z(auf);x.sl=Math.round(sDauer(x.zu,x.auf)*100)/100;x.sq=lim(Math.round((x.sl-4.2)*1.15+Math.sin(i*3.1)*.7),1,5);x.rp=Math.round(57+Math.min(i,300)/50+Math.sin(i*.9)*2);x.hv=Math.round(62-Math.min(i,300)/25+Math.sin(i*1.3)*6);x.erh=Math.round(66+Math.sin(i*1.3)*20);return x;
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -3080,10 +3057,10 @@ $('gymgo').addEventListener('click',()=>{if(!GB)return;Object.assign(Y,{pan:'',b
 requestAnimationFrame(gymLauf);
 /* ---------- Ende Gym und Münzen ---------- */
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({S,page,h:{demo:H.demo,view:H.view,range:H.range,off:H.off,sheet:H.sheet},frdemo:G.demo}));
+hot?.snapshot?.(()=>({S,page,h:{view:H.view,range:H.range,off:H.off,sheet:H.sheet},frdemo:G.demo}));
 /* Startbildschirm: mindestens 0,7 s, höchstens 3,5 s, Tippen überspringt; beim Neuladen einer neuen Version gar nicht. marke.css blendet ihn notfalls allein aus */
 const splashWeg=()=>{const l=$('splash');if(!l||l.className)return;l.className='weg';setTimeout(()=>l.remove(),350)};
 const splash=d=>{if(d?.S)return $('splash')?.remove();$('splash')?.addEventListener('click',splashWeg);const t0=performance.now(),i=setInterval(()=>{const t=performance.now()-t0;if(t>3500||t>700&&H.state!=='load'){clearInterval(i);splashWeg()}},100)};
-const boot=d=>{splash(d);if(d?.S){S={...S,...d.S};page=d.page??2;if(d.h){const {sheet:o,...x}=d.h;Object.assign(H,x);G.demo=!!d.frdemo;if(o)setTimeout(()=>openSheet({...o,focus:''}))}}draw();connect();mark();ro.observe(main)};
+const boot=d=>{splash(d);if(d?.S){S={...S,...d.S};page=d.page??2;if(d.h){const {sheet:o,demo:_,...x}=d.h;Object.assign(H,x);G.demo=!!d.frdemo;if(o)setTimeout(()=>openSheet({...o,focus:''}))}}draw();connect();mark();ro.observe(main)};
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
