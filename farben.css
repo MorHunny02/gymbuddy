@@ -13,7 +13,7 @@ nav .plus span{color:var(--i-plus);--d:color-mix(in srgb,var(--c-plus) 84%,#000)
 .chips [aria-pressed=true],.ok[aria-pressed=true],.pick.hot,.month [aria-pressed=true]{background:var(--c-wahl);color:var(--i-wahl)}
 .pick.hot small{color:inherit}
 .month [aria-pressed=true].done i{background:currentColor}.month [aria-pressed=true].plan i{border-color:currentColor}
-.month .now{color:var(--ink);text-decoration:underline;text-underline-offset:3px}.month .now[aria-pressed=true]{color:var(--i-wahl)}
+.month .fei:not([aria-pressed=true]){color:light-dark(#c2141c,#ff7b80)}.month .now:not(.fei){color:var(--ink);text-decoration:underline;text-underline-offset:3px}.month .now[aria-pressed=true]{color:var(--i-wahl)}
 .dots .on,.dots .on.td{background:var(--c-ch);color:var(--i-ch)}.dots .td{border-color:var(--ink)}
 .chbar i{background:var(--b-ch)!important}
 .rank .bar i{background:var(--b-fr)!important}.rank .me .bar i{background:var(--b-du)!important}.rank .me b{color:var(--ink)}

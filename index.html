@@ -202,14 +202,14 @@ h1.lang{font-size:30px;overflow-wrap:anywhere;margin-bottom:4px}#treffer b,.mahl
 .month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
 .month button{height:48px;border-radius:12px;display:grid;place-content:center;justify-items:center;gap:3px}
 .month i{background:none}.month .done i{background:var(--k)}.month .plan i{border:2px solid var(--k)}
-.month .now{font-weight:700;color:var(--p)}.month [aria-pressed=true]{background:var(--blue);color:#fff}.month [aria-pressed=true].done i{background:#fff}.month [aria-pressed=true].plan i{border-color:#fff}
+.month .ter,.month .fei{position:relative}.month .ter::after{content:'';position:absolute;bottom:4px;left:50%;width:16px;height:3px;margin-left:-8px;border-radius:2px;background:currentColor;opacity:.6}.month .now{font-weight:700;color:var(--p)}.month [aria-pressed=true]{background:var(--blue);color:#fff}.month [aria-pressed=true].done i{background:#fff}.month [aria-pressed=true].plan i{border-color:#fff}
 .toast{position:absolute;left:16px;right:16px;bottom:128px;z-index:9;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;text-align:center;font-weight:500;pointer-events:none}
 @media(min-width:520px){body{background:var(--out)}.app{height:min(100% - 32px,900px);margin:16px auto;border-radius:40px;border:8px solid #0b0c0e}}
 @media(max-width:380px){nav span{width:38px;height:38px}nav .m span{width:46px;height:46px}nav .plus span{width:66px;height:66px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<link rel="stylesheet" href="farben.css?v=c06f01c3b8">
-<link rel="stylesheet" href="marke.css?v=ef837f1755"><link rel="stylesheet" href="fein.css?v=4b6b58eb6f"><link rel="stylesheet" href="web.css?v=2485c942c4"><link rel="preload" as="image" href="logo.svg">
+<link rel="stylesheet" href="farben.css?v=58a6270ee0">
+<link rel="stylesheet" href="marke.css?v=ef837f1755"><link rel="stylesheet" href="fein.css?v=4b6b58eb6f"><link rel="stylesheet" href="web.css?v=56a07bcf9d"><link rel="preload" as="image" href="logo.svg">
 <script src="farben.js?v=c0d745d2a8"></script><script src="uebungen.js?v=92b23e2fd5"></script><script src="gym.js?v=248ae368e6"></script></head><body>
 <div class="app">
 <div id="splash" aria-hidden="true"><b>Gymbuddy</b><img src="logo.svg" alt=""></div>
@@ -269,10 +269,10 @@ h1.lang{font-size:30px;overflow-wrap:anywhere;margin-bottom:4px}#treffer b,.mahl
  <div class="top"><h1 id="mname"></h1><button class="home" data-close>Fertig</button></div>
  <div class="top"><button class="ghost" id="mprev">Zurück</button><button class="ghost" id="mnow">Heute</button><button class="ghost" id="mnext">Weiter</button></div>
  <div class="month" id="month"></div>
- <p class="soft">Voller Punkt: trainiert. Offener Punkt: geplant. Tipp auf einen Tag, um ihn zu planen.</p>
+ <p class="soft">Voller Punkt: trainiert. Offener Punkt: geplant. Strich: Termin. Rote Zahl: Feiertag. Tipp auf einen Tag, um ihn zu planen.</p>
  <div class="card" id="day"></div>
  <div class="card" id="term"></div>
- <div class="card"><h2>Apple-Kalender übernehmen</h2><p class="soft">Öffne am Mac die Kalender-App, wähle links einen Kalender und dann Ablage, Exportieren, Exportieren. Wähle die Datei danach hier aus. Spätere Änderungen kommen nicht von allein: Dafür übernimmst du die Datei neu.</p>
+ <div class="card"><h2>Apple-Kalender übernehmen</h2><p class="soft">Ein Kurzbefehl bringt die Termine von deinem iPhone hierher.</p><button type="button" class="cta" data-gb="termine" style="margin-top:12px">Mit dem iPhone verbinden</button><p class="soft" style="margin-top:14px">Oder mit einer Datei: Öffne am Mac die Kalender-App, wähle links einen Kalender und dann Ablage, Exportieren, Exportieren. Wähle die Datei danach hier aus. Spätere Änderungen kommen nicht von allein: Dafür übernimmst du die Datei neu.</p>
  <ul class="rows" id="icsliste"></ul><label class="cta datei">Kalenderdatei auswählen<input type="file" id="icsfile" accept=".ics,text/calendar"></label><p class="soft" id="icsinfo" role="status"></p></div>
 </section>
 <section class="layer" id="train" aria-label="Training" hidden></section>
@@ -281,4 +281,4 @@ h1.lang{font-size:30px;overflow-wrap:anywhere;margin-bottom:4px}#treffer b,.mahl
 <div id="ruhe" hidden><div class="rz"><small>Satzpause</small><b id="ruhez" role="timer"></b></div><button data-ruhe="-15" aria-label="15 Sekunden weniger">−15</button><button data-ruhe="15" aria-label="15 Sekunden mehr">+15</button><button data-ruhe="0">Weiter</button><i id="ruheb"></i></div>
 <div class="toast" id="toast" role="status" hidden></div>
 </div>
-<script src="konfig.js?v=302e95254a"></script><script src="konto.js?v=6afa6f0aaa"></script><script src="app.js?v=278f87f9b3"></script></body></html>
+<script src="konfig.js?v=302e95254a"></script><script src="konto.js?v=1b8a18161f"></script><script src="app.js?v=8cafc4cd94"></script></body></html>

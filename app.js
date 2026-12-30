@@ -898,15 +898,24 @@ function aufstieg(id,s){const a=fortschritt(real.train),b=fortschritt({...real.t
 
 /* ---------- Termine ---------- */
 /* Eigene Termine: termin/<id> {n,d,v,b,w}. Übernommene Kalender: ics/<id> {d:'JJJJ-MM',k:Kalender,e:[{d,n,v,b}]} */
+/* Alle gesetzlichen Feiertage in Deutschland. [Name, wo er gilt], ohne Ort: bundesweit */
+const FEST={'01-01':['Neujahr'],'01-06':['Heilige Drei Könige','Baden-Württemberg, Bayern und Sachsen-Anhalt'],'03-08':['Internationaler Frauentag','Berlin und Mecklenburg-Vorpommern'],'05-01':['Tag der Arbeit'],'08-08':['Augsburger Friedensfest','Augsburg'],'08-15':['Mariä Himmelfahrt','Saarland und Teilen Bayerns'],'09-20':['Weltkindertag','Thüringen'],'10-03':['Tag der Deutschen Einheit'],'10-31':['Reformationstag','Brandenburg, Bremen, Hamburg, Mecklenburg-Vorpommern, Niedersachsen, Sachsen, Sachsen-Anhalt, Schleswig-Holstein und Thüringen'],'11-01':['Allerheiligen','Baden-Württemberg, Bayern, Nordrhein-Westfalen, Rheinland-Pfalz und Saarland'],'12-25':['1. Weihnachtstag'],'12-26':['2. Weihnachtstag']},
+ OSTERN={'-2':['Karfreitag'],0:['Ostersonntag','Brandenburg'],1:['Ostermontag'],39:['Christi Himmelfahrt'],49:['Pfingstsonntag','Brandenburg'],50:['Pfingstmontag'],60:['Fronleichnam','Baden-Württemberg, Bayern, Hessen, Nordrhein-Westfalen, Rheinland-Pfalz, Saarland und Teilen von Sachsen und Thüringen']};
+function feiertage(d){
+ const y=d.getFullYear(),m=d.getMonth(),t=d.getDate(),a=y%19,b=y/100|0,c=y%100,h=(19*a+b-(b>>2)-((b-((b+8)/25|0)+1)/3|0)+15)%30,l=(32+2*(b%4)+2*(c>>2)-h-c%4)%7,n=h+l-7*((a+11*h+22*l)/451|0)+114;
+ const o=Math.round((Date.UTC(y,m,t)-Date.UTC(y,(n/31|0)-1,n%31+1))/864e5);
+ return[FEST[key(d).slice(5)],OSTERN[o],m===10&&d.getDay()===3&&t>15&&t<23&&['Buß- und Bettag','Sachsen'],y===2028&&m===5&&t===17&&['75. Jahrestag des Volksaufstands','Berlin']].filter(Boolean).map(([n,wo])=>({n,f:wo?'Feiertag nur in '+wo:'Feiertag in ganz Deutschland'}));
+}
 function termine(d){
+ const fei=feiertage(d),nur=s=>s.toLowerCase().replace(/[^a-zäöüß0-9]/g,''),doppelt=(e,k)=>!e.v&&fei.length&&(/feiertag|holiday/i.test(k)||fei.some(f=>nur(e.n).startsWith(nur(f.n))));
  const k=key(d),l=Object.entries(real.termin).filter(([,t])=>t.w?t.d<=k&&unkey(t.d).getDay()===d.getDay():t.d===k).map(([id,t])=>({id,...t}));
- for(const m of Object.values(real.ics))if(m.d===k.slice(0,7))for(const e of m.e)if(e.d===k)l.push({...e,k:m.k});
- return l.sort((a,b)=>(a.v||'')<(b.v||'')?-1:1);
+ for(const m of Object.values(real.ics))if(m.d===k.slice(0,7))for(const e of m.e)if(e.d===k&&!doppelt(e,m.k))l.push({...e,k:m.k});
+ return[...fei,...l.sort((a,b)=>(a.v||'')<(b.v||'')?-1:1)];
 }
 const zeit=t=>t.v?t.v+(t.b?' bis '+t.b:''):'Ganztägig';
 function termCard(){
  const l=termine(sel),wd=fmt(sel,{weekday:'long'}),alt=['tn','tv','tb'].map(i=>$(i)?.value||''),an=$('tw')?.checked,tag=key(sel),gleich=termCard.tag===tag;termCard.tag=tag;
- $('term').innerHTML=`<h2>Termine</h2>${l.length?`<ul class="rows">${l.map(t=>`<li><div class="g"><b>${esc(t.n)}</b><small>${esc(zeit(t))}${t.w?`, jeden ${wd}`:''}${t.k?', '+esc(t.k):''}</small></div>${t.id?`<button class="ghost edit" id="td-${esc(t.id)}" data-termdel="${esc(t.id)}">Löschen</button>`:''}</li>`).join('')}</ul>`:'<p class="soft">Nichts vor an diesem Tag. Einen Termin kannst du gleich hier eintragen.</p>'}
+ $('term').innerHTML=`<h2>Termine</h2>${l.length?`<ul class="rows">${l.map(t=>`<li><div class="g"><b>${esc(t.n)}</b><small>${esc(t.f||zeit(t))}${t.w?`, jeden ${wd}`:''}${t.k?', '+esc(t.k):''}</small></div>${t.id?`<button class="ghost edit" id="td-${esc(t.id)}" data-termdel="${esc(t.id)}">Löschen</button>`:''}</li>`).join('')}</ul>`:'<p class="soft">Nichts vor an diesem Tag. Einen Termin kannst du gleich hier eintragen.</p>'}
  <form id="tform" novalidate><h3>Termin eintragen</h3><label>Name<input id="tn" maxlength="60" autocomplete="off" placeholder="z. B. Arbeit oder Uni"></label><div class="two"><label>Von<input type="time" id="tv"></label><label>Bis<input type="time" id="tb"></label></div><label class="check"><input type="checkbox" id="tw">Jeden ${wd} wiederholen</label><p class="err" id="terr" role="alert"></p><button class="cta">Termin speichern</button></form>`;
  if(gleich){['tn','tv','tb'].forEach((i,j)=>$(i).value=alt[j]);$('tw').checked=!!an}
 }
@@ -2277,7 +2286,7 @@ const close=()=>{const zuS=H.sheet;if(zuS?.kind==='anfrage')G.spaeter.add(zuS.li
 function month(){
  $('mname').textContent=fmt(view,{month:'long',year:'numeric'});
  const a=add(view,-((view.getDay()+6)%7)),last=new Date(view.getFullYear(),view.getMonth()+1,0),off=(view.getDay()+6)%7;
- $('month').innerHTML=['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>`<small>${x}</small>`).join('')+'<span></span>'.repeat(off)+Array.from({length:last.getDate()},(_,i)=>{const d=add(a,off+i),st=state(d);return `<button class="${st} ${diff(d)?'':'now'}" data-sel="${diff(d)}" aria-pressed="${diff(d)===diff(sel)}" aria-label="${fmt(d,{day:'numeric',month:'long'})}${st==='done'?', trainiert':st?', geplant':''}">${d.getDate()}<i></i></button>`}).join('');
+ $('month').innerHTML=['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>`<small>${x}</small>`).join('')+'<span></span>'.repeat(off)+Array.from({length:last.getDate()},(_,i)=>{const d=add(a,off+i),st=state(d),tl=termine(d),fe=tl.filter(t=>t.f),tz=tl.length-fe.length;return `<button class="${st} ${diff(d)?'':'now'}${fe.length?' fei':''}${tz?' ter':''}" data-sel="${diff(d)}" aria-pressed="${diff(d)===diff(sel)}" aria-label="${fmt(d,{day:'numeric',month:'long'})}${st==='done'?', trainiert':st?', geplant':''}${fe.map(t=>', '+t.n).join('')}${tz?`, ${tz===1?'ein Termin':tz+' Termine'}`:''}">${d.getDate()}<i></i></button>`}).join('');
  dayCard();termCard();icsCard();
 }
 const openCal=o=>{sel=add(T,o);view=new Date(sel.getFullYear(),sel.getMonth(),1);month();open('cal')};
@@ -2902,7 +2911,9 @@ const MUE='<svg class="mue" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 0
 const mzText=n=>`${de(n)} ${Math.abs(n)===1?'Münze':'Münzen'}`,mzPreis=n=>`<span class="pr">${MUE}${de(n)}</span>`;
 const mzListe=()=>Object.entries(real.app).filter(([k])=>k.startsWith('mz-')).flatMap(([m,v])=>Object.entries(v.g||{}).filter(([,n])=>isNum(n)).map(([q,n])=>({q,n,m:m.slice(3)})));
 const gymRoh=()=>{const g=real.app.gym||{};return{...g,x:g.x||window.PIXELGYM?.START||{}}};
-const gymAlle=()=>Object.entries(gymRoh().x).filter(([,v])=>v&&window.PIXELGYM?.KAT[v.k]).map(([id,v])=>({id,k:v.k,x:+v.x||0,y:+v.y||0,r:v.r?1:0,p:+v.p||0,l:!!v.l}));
+/* Bis 30.12.2026 verlor ein Stück der Anfangsausstattung beim allerersten Umbauen seine Sorte und war weg. Hier kommt es zurück, notfalls ins Lager */
+const gymAlle=()=>{const P=window.PIXELGYM,heil=[],l=Object.entries(gymRoh().x).map(([id,v])=>{if(v&&!v.k&&P?.START[id]){heil.push(id);v={...P.START[id],...v}}return[id,v]}).filter(([,v])=>v&&P?.KAT[v.k]).map(([id,v])=>({id,k:v.k,x:+v.x||0,y:+v.y||0,r:v.r?1:0,p:+v.p||0,l:!!v.l}));
+ for(const i of l)if(heil.includes(i.id)&&!i.l&&!P.passt(i,l.filter(j=>!j.l),gymGross()))i.l=true;return l};
 const gymGross=()=>10+Object.values(real.app.gym?.gr||{}).filter(isNum).length;
 const summeW=o=>Object.values(o||{}).reduce((a,v)=>a+(isNum(v)?v:0),0);
 const ausgaben=()=>{const g=gymRoh();return gymAlle().reduce((a,i)=>a+i.p,0)+summeW(g.gr)+summeW(g.st)+summeW(g.vk)};
@@ -3022,7 +3033,7 @@ function gymPanel(){
 const gymNeu=()=>{gymSetze();gymPanel();gymBild()};
 /* Beim ersten Speichern kommt die Anfangsausstattung mit ins Konto */
 let gymBusy=false;
-async function gymPut(d){if(gymBusy)return false;gymBusy=true;const x=real.app.gym?.x?d.x:{...PG.START,...d.x};const ok=await put('app','gym',{...d,...(x?{x}:{})});if(ok&&H.db)real.app={...real.app,gym:mix(real.app.gym||{},{...d,...(x?{x}:{})})};gymBusy=false;return ok}
+async function gymPut(d){if(gymBusy)return false;gymBusy=true;const x=real.app.gym?.x?d.x:mix(PG.START,d.x||{});const ok=await put('app','gym',{...d,...(x?{x}:{})});if(ok&&H.db)real.app={...real.app,gym:mix(real.app.gym||{},{...d,...(x?{x}:{})})};gymBusy=false;return ok}
 function gymRueck(d){const it=Y.wahl,k=PG.KAT[it.k],n=gymGross(),[w,h]=k.wand?[k.w,1]:PG.mass(it),z=(v,m)=>Math.max(0,Math.min(n-m,v));Object.assign(it,d);if(!k.wand){const [a,b]=PG.mass(it);it.x=z(it.x,a);it.y=z(it.y,b)}else{it.x=z(it.x,w);it.y=0}Y.sicher='';gymNeu()}
 async function gymKlick(b,d){
  if('gp'in d){Y.pan=d.gp;Y.sicher='';gymPanel();gymBild();if(b.closest('#gymu'))($('gymu').querySelector('button:not(:disabled)'))?.focus({preventScroll:true})}
