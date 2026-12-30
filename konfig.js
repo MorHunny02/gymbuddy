@@ -1,2 +1,2 @@
-window.GB_KONFIG={"url": "https://jfsbehyvvvrqtsdqmznt.supabase.co", "schluessel": "sb_publishable_ZSq7BZwXlh-tVciw-lvvjQ_EtwxPM8i", "kurzbefehl": "https://www.icloud.com/shortcuts/717a2467bb154df2a89980bf57b85bea", "adresse": "https://gymbuddy-2v4.pages.dev/"};
+window.GB_KONFIG={"url": "https://jfsbehyvvvrqtsdqmznt.supabase.co", "schluessel": "sb_publishable_ZSq7BZwXlh-tVciw-lvvjQ_EtwxPM8i", "kurzbefehl": "https://www.icloud.com/shortcuts/c348336c518947129d51b74813a99d6c", "adresse": "https://gymbuddy-2v4.pages.dev/", "kurzbefehlKalender": "https://www.icloud.com/shortcuts/dd8b7c6ac1364d98bfb93fcfb85388d3"};
 if(window.GB_KONFIG.adresse&&location.hostname.endsWith('.github.io'))location.replace(window.GB_KONFIG.adresse+location.hash);
