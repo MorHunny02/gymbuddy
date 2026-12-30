@@ -1,0 +1,11 @@
+/* Startbildschirm und Logo von Gymbuddy */
+#splash{position:absolute;inset:0;z-index:50;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:36px;background:#000;animation:splashnot .3s 5s forwards}
+#splash b{font:700 clamp(52px,17vmin,72px)/1 "Barlow Condensed","Arial Narrow",sans-serif}
+#splash img{display:block;width:min(80%,50vh);flex:none;animation:splashauf .45s cubic-bezier(.2,.9,.3,1.15) both}
+#splash.weg{opacity:0;transition:opacity .3s;pointer-events:none}
+@keyframes splashauf{from{transform:scale(.85)}}
+@keyframes splashnot{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#splash img{animation:none}}
+.marke{display:flex;align-items:center;justify-content:center;gap:12px}
+.marke img{width:64px;height:64px;border-radius:50%}
+.marke b{font:700 30px/1 "Barlow Condensed","Arial Narrow",sans-serif}

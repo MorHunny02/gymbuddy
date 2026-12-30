@@ -1,0 +1,33 @@
+/* Farbauswahl: farben.js setzt --c-* (Fläche), --i-* (Schrift darauf), --b-* (Balken) */
+:root:root:root{color-scheme:dark}
+:root:root:root[data-modus=light]{color-scheme:light}
+.cal{background:var(--c-kal);color:var(--i-kal)}
+.cal small{color:inherit}
+.week .plan i,.week .now.plan i{border-color:currentColor}.week .done i,.week .now.done i{background:currentColor}
+.week .now{background:var(--i-kal);color:var(--c-kal)}
+.agenda li{border-color:color-mix(in srgb,currentColor 28%,transparent)}
+.cal .today{background:var(--c-tr);color:var(--i-tr)}
+.cal .today button,.cta{background:var(--c-knopf);color:var(--i-knopf)}
+nav [aria-current=page] span{background:var(--c-nav);color:var(--i-nav)}
+nav .plus span{color:var(--i-plus);--d:color-mix(in srgb,var(--c-plus) 84%,#000);--e:color-mix(in srgb,var(--c-plus) 62%,#000);background:radial-gradient(circle,var(--d) 0 36%,var(--e) 37% 40%,var(--c-plus) 41% 80%,var(--d) 81% 84%,var(--c-plus) 85%)}
+.chips [aria-pressed=true],.ok[aria-pressed=true],.pick.hot,.month [aria-pressed=true]{background:var(--c-wahl);color:var(--i-wahl)}
+.pick.hot small{color:inherit}
+.month [aria-pressed=true].done i{background:currentColor}.month [aria-pressed=true].plan i{border-color:currentColor}
+.month .now{color:var(--ink);text-decoration:underline;text-underline-offset:3px}.month .now[aria-pressed=true]{color:var(--i-wahl)}
+.dots .on,.dots .on.td{background:var(--c-ch);color:var(--i-ch)}.dots .td{border-color:var(--ink)}
+.chbar i{background:var(--b-ch)!important}
+.rank .bar i{background:var(--b-fr)!important}.rank .me .bar i{background:var(--b-du)!important}.rank .me b{color:var(--ink)}
+.fz{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fz button{display:flex;align-items:center;gap:8px}
+.fz i{width:18px;height:18px;border-radius:50%;background:conic-gradient(#d3202f,#ffc933,#1b7f45,#1c45bf,#7a3fd0,#d3202f)}
+#farben{flex:none;border-top:1px solid var(--line);padding:10px 16px;display:grid;gap:8px;background:var(--card)}
+#farben .ghost{background:var(--bg)}
+#farben .top p{font-size:14px;color:var(--soft)}
+#fel{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:3px 16px;scrollbar-width:none}
+#fel button,#fmod button{flex:none;min-height:44px;padding:0 14px;border-radius:22px;background:var(--bg);border:1px solid var(--line);font-weight:500}
+#fel [aria-pressed=true],#fmod [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#fsw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#fsw button{height:44px;display:grid;place-items:center}
+#fsw i{width:36px;height:36px;border-radius:50%;border:1px solid var(--soft)}
+#fsw [aria-pressed=true] i{outline:3px solid var(--ink);outline-offset:2px}
+#fmod{display:flex;gap:6px}#fmod button{padding:0 10px;font-size:15px}#fmod button:last-child{margin-left:auto}

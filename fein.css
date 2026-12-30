@@ -1,0 +1,45 @@
+/* Feinschliff: gemeinsame Regeln für alle Bereiche. Lädt zuletzt */
+*{-webkit-tap-highlight-color:transparent}
+button{-webkit-user-select:none;user-select:none}
+.cta,.ghost,.home,.x,.ok,.chips button,.seg button,nav span,.dz>button{transition:transform .12s,background-color .15s}
+.cta:active,.ghost:active,.home:active,.x:active,.ok:active,.chips button:active,nav button:active span,.dz>button:active{transform:scale(.95)}
+/* Knöpfe: rot = der eine Hauptknopf, alles andere ruhig auf der Kartenfarbe */
+.card .ghost,.card .home,.blatt .ghost,.blatt .home{background:var(--bg)}
+.demo .ghost,.demo .ghost.edit{background:#fff}
+.voll,.card .ghost.voll{background:var(--c-knopf,var(--red))}
+.ghost.wide{min-height:46px}.edit{border-radius:22px;padding:0 14px}
+/* Abstände: Überschrift und Inhalt überall gleich weit auseinander */
+.card>h2{margin-bottom:8px}.card>h2+.seg,.card>h2+.chips{margin-top:0}.card>h2+.big{margin-top:-4px}
+.card>.soft+.ghost.wide,.card>.seg+.ghost.wide{margin-top:12px}.layer>h2{margin-top:6px}
+#sstate:empty{display:none}
+.rows b,.zl b{line-height:1.3}
+/* Aufklappbares: Pfeil statt nur farbiger Text */
+summary{list-style:none;gap:8px}summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .15s;flex:none}
+details[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+#tippw p{margin-top:6px}#tippw summary{margin-bottom:-8px}#tippw[open] summary{margin-bottom:0}
+.tplan details{margin:-4px 0}.tplan #tplist>div{margin:8px 0}
+/* Leere Seiten */
+.leerk{display:flex;align-items:center;gap:14px}.leerk img{width:64px;height:64px;flex:none}.leerk b{font:700 21px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}.leerk p{margin-top:3px}
+/* Der Satz, der dran ist */
+.dran{display:grid;gap:8px;margin:2px -6px 8px;padding:10px;border-radius:18px;background:var(--bg);border:2px solid var(--c-wahl,var(--blue));scroll-margin:80px 0 130px}
+.runde .dran{background:var(--card);margin-inline:-4px}
+.dkopf{display:flex;align-items:center;gap:10px}.dkopf .sart{width:46px;flex:none;background-color:var(--card)}.dkopf .sart.aw{background-color:#ffc933}.dkopf .sart.aD,.dkopf .sart.ad{background-color:#7a3fd0;margin:0}.runde .dkopf .sart.an{background-color:var(--bg)}
+.dkopf b{font:700 21px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;display:block}
+.dz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);gap:8px}
+.dz>button{height:60px;border-radius:16px;background:var(--card);font:700 25px/1 "Barlow Condensed","Arial Narrow",sans-serif}.runde .dz>button{background:var(--bg)}
+.dz label{position:relative;display:block}.dz input,.runde .dz input{height:60px;border:0;background:none;text-align:center;padding:0 0 16px;font:700 32px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+.dz label span{position:absolute;inset:auto 0 5px;text-align:center;font-size:13px;line-height:1.1;pointer-events:none}
+.dok{min-height:58px;border-radius:18px;font-size:18px;background:var(--c-wahl,var(--blue));color:var(--i-wahl,#fff)}
+/* Rückgängig */
+.toast.mitz{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 6px 6px 16px;text-align:left;pointer-events:auto}
+.toast button{min-height:44px;padding:0 14px;border-radius:10px;font-weight:600;flex:none;background:color-mix(in srgb,var(--bg) 14%,transparent)}
+/* Bestleistung */
+#jubel{position:absolute;inset:0;z-index:20;pointer-events:none;overflow:hidden}#jubel.weg{opacity:0;transition:opacity .3s}
+.jk{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:22px;background:#ffc933;color:#15171c;box-shadow:0 10px 36px #0007;animation:jubel .5s cubic-bezier(.2,.9,.3,1.3) both}
+.jk img{width:64px;height:64px;animation:jubelbild .5s .25s 3 alternate ease-in-out}.jk b{display:block;font:700 27px/1.05 "Barlow Condensed","Arial Narrow",sans-serif}.jk span{font-size:15px;line-height:1.25;display:block;margin-top:2px}
+#jubel .konf i{animation-iteration-count:1}
+.feier h1,.feier .prev{animation:jubel .55s cubic-bezier(.2,.9,.3,1.3) both}.feier .prev{animation-delay:.12s}
+@keyframes jubel{from{opacity:0;transform:scale(.8) translateY(-14px)}}@keyframes jubelbild{to{transform:scale(1.12) rotate(-6deg)}}
+@media(prefers-reduced-motion:reduce){.jk,.jk img,.feier h1,.feier .prev{animation:none}.cta,.ghost,.home,.x,.ok,.chips button,.seg button,nav span,.dz>button{transition:none}}
+#train .card:has(>#pauf){padding-block:8px}.vor .ghost{background:var(--card)}#schlaf .seg+.soft{margin-top:12px}

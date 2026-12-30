@@ -1,0 +1,7 @@
+/* Nur in der Web-App */
+.app{padding-top:env(safe-area-inset-top)}.layer{padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(32px + env(safe-area-inset-bottom))}nav#nav{padding-bottom:max(env(safe-area-inset-bottom),var(--nu,0px))}
+#konto{z-index:60}#konto form{display:grid;gap:14px}#konto label{display:block}#konto label small{display:block;margin-top:4px}
+#konto .kpw{display:flex;align-items:center;gap:10px;min-height:44px}#konto .kpw input{width:22px;height:22px;margin:0;flex:none}
+#konto .kcode{font:700 min(24px,6.1vw)/1.35 "Barlow Condensed","Arial Narrow",sans-serif;white-space:nowrap;text-align:center;margin:14px 0;padding:14px 8px;border-radius:14px;background:var(--bg);-webkit-user-select:all;user-select:all}
+#konto .card .ghost.wide,#konto .klink{margin-top:12px;width:100%}#konto .card p+p{margin-top:8px}#konto .klink{display:grid;place-items:center;text-decoration:none}#konto details p,#konto details .linkfeld{margin-top:10px}#konto .linkfeld{width:100%}
+#gbnetz{background:#ffc933;color:#15171c;font-size:14px;font-weight:600;text-align:center;padding:5px 12px;flex:none}
