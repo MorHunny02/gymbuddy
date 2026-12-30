@@ -15,6 +15,9 @@ const PLAN={
  'Rücken und Bizeps':[['Latzug (Kabelzug)',4,55,10],['Vorgebeugtes Rudern (Langhantel)',3,50,10],['Bizepscurl (Kurzhantel)',3,12,12]],
  'Beine':[['Squat (Langhantel)',4,80,8],['Beinpresse (Maschine)',3,140,10],['Wadenheben stehend (Maschine)',3,60,15]],
  'Ganzkörper':[['Kreuzheben (Langhantel)',3,90,6],['Bankdrücken (Langhantel)',3,55,10],['Vorgebeugtes Rudern (Langhantel)',3,45,10]]};
+/* Fertige Pläne für den Kalender: Muskeln in Reihenfolge, die Übungen kommen je nach Ausrüstung aus tpWahl. Im Trainingsbereich stehen sie nur, wenn sie geplant oder schon trainiert sind */
+const FERTIG={Push:['brm','bro','sv','ss','tri','tri'],Pull:['lat','or','lat','sh','bi','bi'],Beine:['qu','be','ge','qu','wa'],'Oberkörper':['brm','lat','sv','or','bi','tri'],'Unterkörper und Bauch':['qu','ge','be','wa','ba'],'Ganzkörper':['qu','brm','or','be','sv','ba'],'Brust und Trizeps':['brm','bro','brm','tri','tri'],'Rücken und Bizeps':['lat','or','lat','bi','bi'],'Schultern und Bauch':['sv','ss','sh','ba','ba']};
+const fertigVon=n=>Object.hasOwn(FERTIG,n)?FERTIG[n]:null;
 const names=Object.keys(PLAN),TPN='Tagesplan'; /* PLAN: frühere Vorlagen, nur noch für schon geplante Tage und die Rangliste */
 const kc=m=>typeof m.e==='number'?m.e:4*m.p+4*m.k+9*m.f;
 let S={ses:null,kat:'a',zeit:'w',ueb:'',wdh:1,rel:false,strecke:{}};
@@ -55,6 +58,7 @@ function vorlage(name){
  const p=planMit(name);if(p)return(p.ex||[]).map(mitLetztem);
  const l=Object.entries(real.train).filter(([,s])=>s.name===name&&s.ex?.length).sort((a,b)=>a[1].d+a[0]<b[1].d+b[0]?1:-1)[0];
  if(l)return l[1].ex.map(e=>{const ss=e.ss?{ss:true}:{},c=ausVon(e)||(eintragVon(e.n)?'':ausVon(e.n));if(c)return{n:AUS[c].n,c,...ss,sets:e.c?e.sets.map(q=>({m:q.m,...(q.x?{x:q.x}:{}),min:'',s:'',ok:false})):[ausSatz(c)]};const t=typVon(e);return{n:e.n,t,...ss,...(e.g?{g:e.g}:{}),...(e.m?{m:e.m}:{}),sets:e.sets.map(q=>kopie(q,t))}});
+ const fp=fertigVon(name);if(fp){const nr={};return fp.map(m=>{const i=nr[m]=(nr[m]??-1)+1,n=tpWahl(m,{})[i];return n&&tpUebung(n,m,3)}).filter(Boolean)}
  const a=ausVon(name);if(a&&!PLAN[name])return[{n:AUS[a].n,c:a,sets:[ausSatz(a)]}];if(!PLAN[name]&&eintragVon(name))return[neuUeb(name)];
  return(PLAN[name]||[]).map(([n,c,kg,wh])=>mitLetztem({n,t:'kgw',sets:Array.from({length:c},()=>({kg,wh,ok:false}))}));
 }
@@ -116,18 +120,29 @@ let farbStand;
 const syncFarben=()=>{const f=real.prof.farben;if(typeof f==='string'){if(f!==farbStand){farbStand=f;document.dispatchEvent(new CustomEvent('farben-laden',{detail:f}))}}
  else if(H.state==='ok'&&farbStand===undefined){farbStand=null;try{const l=localStorage.getItem('farben');if(l)put('prof',null,{farben:l})}catch{}}};
 
+/* Auswahl im Kalender: fertige Pläne, eigene Pläne, Ausdauer und was schon einmal dran war */
+let planAuf='';
+function planWahl(o,cur){
+ const eig=plaene().map(p=>p.n),zeileP=(x,i,t)=>`<button class="plz" id="${i}" data-pl="${esc(x)}" ${o>=0?`aria-pressed="${cur===x}"`:''}><b>${esc(x)}</b><small>${esc(t)}</small></button>`;
+ const F=Object.keys(FERTIG).filter(x=>!eig.includes(x)),aus=Object.values(AUS).map(a=>a.n),rest=alle().filter(x=>x!==TPN&&!eig.includes(x)&&!F.includes(x)&&!aus.includes(x)),chipP=(x,i)=>`<button id="${i}" data-pl="${esc(x)}" ${o>=0?`aria-pressed="${cur===x}"`:''}>${esc(x)}</button>`;
+ return `<div class="plwahl" id="plwahl"><h3>Fertige Pläne</h3>${F.map((x,i)=>zeileP(x,'plf'+i,inhalt(x))).join('')}
+ <h3>Meine Pläne</h3>${o>=0?zeileP(TPN,'plt','Wird am Trainingstag neu zusammengestellt, je nachdem welche Muskeln erholt sind'):''}${eig.map((x,i)=>zeileP(x,'ple'+i,inhalt(x))).join('')||(o<0?'<p class="soft">Noch keine eigenen Pläne.</p>':'')}
+ <h3>Ausdauer</h3><div class="chips">${aus.map((x,i)=>chipP(x,'pla'+i)).join('')}</div>
+ ${rest.length?`<h3>Schon einmal eingetragen</h3><div class="chips">${rest.map((x,i)=>chipP(x,'plr'+i)).join('')}</div>`:''}
+ <form id="ownform" class="own"><label>Anderer Name<input id="own" maxlength="40" autocomplete="off" placeholder="z. B. Fußball"></label><button class="ghost edit">Eintragen</button></form></div>`;
+}
 /* Tageskarte im Kalender */
 function dayCard(){
  const k=key(sel),o=diff(sel),ss=sessions(k),p=planOf(sel),w=weekly(sel),wd=fmt(sel,{weekday:'long'}),cur=o>=0?p?.name||'':null;
  const f=document.activeElement?.id,title=ss.length?ss.map(s=>s.name).join(' und '):p?p.name:'Ruhetag';
- const chip=(x,t,i)=>`<button id="pl${i}" data-pl="${esc(x)}" ${o>=0?`aria-pressed="${cur===x}"`:''}>${esc(t)}</button>`;
  $('day').innerHTML=`<small>${fmt(sel,{weekday:'long',day:'numeric',month:'long'})}</small><h2>${esc(title)}</h2>
- <p>${ss.length?'Trainiert':p?(o<0?'War geplant, aber kein Training eingetragen.':'Geplant'+uhr(p)):'Kein Training geplant.'}</p>
+ <p id="pstand">${ss.length?'Trainiert':p?(o<0?'War geplant, aber kein Training eingetragen.':'Geplant'+uhr(p)):'Kein Training geplant.'}</p>
  ${ss.length?`<ul class="rows">${ss.map(s=>`<li><div class="g"><b>${esc(s.name)}</b><small>${esc((s.ex||[]).map(e=>{const d=e.sets.filter(q=>q.ok);return d.length?`${nameVon(e)}: ${d.map(q=>satzText(e,q)).join(', ')}`:''}).filter(Boolean).join('; ')||'Ohne Einzelheiten')}${s.min?`, ${de(s.min)} Min.`:''}</small></div><button class="ghost edit" id="sd-${esc(s.id)}" data-sesdel="${esc(s.id)}">Löschen</button></li>`).join('')}</ul>`:''}
  ${o<0&&ss.length?'':`<h3>${o<0?'Doch trainiert? Trag es nach':ss.length?'Plan für diesen Tag':'Training planen'}</h3>
- <div class="chips">${o>=0?chip('','Ruhetag',0):''}${alle().map((x,i)=>chip(x,x,i+1)).join('')}</div>
- <form id="ownform" class="own"><label>Eigenes Training<input id="own" maxlength="40" autocomplete="off" placeholder="z. B. Laufen"></label><button class="ghost edit">Eintragen</button></form>
- ${o>=0&&p?`<label class="time">Uhrzeit<input type="time" id="ptime" value="${esc(p.t||'')}"></label>`:''}
+ ${o>=0&&p?`<label class="time">Wann willst du trainieren?<input type="time" id="ptime" value="${esc(p.t||'')}"></label>`:''}
+ <button class="${p&&o>=0?'ghost edit wide':'cta plauf'}" id="plauf" aria-expanded="${planAuf===k}">${planAuf===k?'Auswahl schließen':p&&o>=0?'Anderes Training wählen':'Training auswählen'}</button>
+ ${planAuf===k?planWahl(o,cur):''}
+ ${o>=0&&p?'<button class="ghost edit wide" id="plruhe" data-pl="">Training streichen</button>':''}
  ${o>=0&&w?`<p class="soft">Jeden ${wd}: ${esc(w.name)}${esc(uhr(w))}</p><button class="ghost edit wide" id="wend">Wiederholung beenden</button>`:''}
  ${o>=0&&p&&!(w&&w.name===p.name&&(w.t||'')===(p.t||''))?`<button class="ghost edit wide" id="wset">Jeden ${wd} wiederholen</button>`:''}`}`+essenTag(k);
  if(f&&$('day').querySelector('#'+CSS.escape(f)))$(f).focus({preventScroll:true});
@@ -135,12 +150,13 @@ function dayCard(){
 function choose(name){
  const k=key(sel);
  if(diff(sel)<0){put('train',neuId(),{d:k,name,ex:[]});toast('Training nachgetragen')}
- else{put('plan',k,{d:k,name,t:name?planOf(sel)?.t||'':''});toast(name?'Training geplant':'Als Ruhetag eingetragen')}
+ else{put('plan',k,{d:k,name,t:name?planOf(sel)?.t||'':''});toast(name?'Training geplant':'Training gestrichen')}
 }
 let sicher=null;
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if('pl' in d)choose(d.pl);
+ if('pl' in d){planAuf='';choose(d.pl);dayCard();$('day').scrollIntoView({block:'nearest'})}
+ else if(b.id==='plauf'){const k=key(sel);planAuf=planAuf===k?'':k;dayCard()}
  else if(b.id==='wset'){const p=planOf(sel),alt=real.prof.woche?.[sel.getDay()];put('prof',null,{woche:{[sel.getDay()]:{name:p.name,t:p.t||'',ab:alt?key(T):key(sel)}}});if(real.plan[key(sel)])put('plan',key(sel),null);toast(`Ab jetzt jeden ${fmt(sel,{weekday:'long'})}`)}
  else if(b.id==='wend'){const p=planOf(sel);if(p&&!real.plan[key(sel)])put('plan',key(sel),{d:key(sel),name:p.name,t:p.t||''});put('prof',null,{woche:{[sel.getDay()]:null}});toast('Wiederholung beendet')}
  else if(d.sesdel){if(sicher===d.sesdel){sicher=null;const z=rueck('train',d.sesdel);put('train',d.sesdel,null);toast('Training gelöscht',z)}else{sicher=d.sesdel;b.textContent='Wirklich löschen?'}}
@@ -148,8 +164,8 @@ document.addEventListener('click',e=>{
  else if(b.id==='eprev'||b.id==='enext')setTag(eat+(b.id==='enext'?1:-1))
  if(!d.sesdel)sicher=null;
 });
-document.addEventListener('change',e=>{if(e.target.id==='ptime'){const p=planOf(sel);if(p)put('plan',key(sel),{d:key(sel),name:p.name,t:e.target.value})}});
-document.addEventListener('submit',e=>{if(e.target.id==='ownform'){const v=$('own').value.trim().replace(/\s+/g,' ');if(v){$('own').value='';$('own').blur();choose(v)}}});
+document.addEventListener('change',e=>{if(e.target.id==='ptime'){const p=planOf(sel),t=e.target.value;if(p){if(!sessions(key(sel)).length)$('pstand').textContent='Geplant'+uhr({t});put('plan',key(sel),{d:key(sel),name:p.name,t})}}});
+document.addEventListener('submit',e=>{if(e.target.id==='ownform'){const v=$('own').value.trim().replace(/\s+/g,' ');if(v){$('own').value='';$('own').blur();planAuf='';choose(v);dayCard()}}});
 /* ---------- Ende Trainings, Plan und Speichern ---------- */
 /* ---------- Challenges und Freunde ---------- */
 /* Eigener Stand, privat: ch/<id> {def bei eigenen,raus,tage:{Tag:Menge}}, Liegestütze des Monats weiter in app/push.
@@ -863,6 +879,7 @@ const MUSKEL=[[/ski.?erg/,{ruecken:1,arme:.6,bauch:.4}],[/ruderergo|rudermasch/,
 function trifft(name,g){ /* g: selbst gewählter Bereich */
  if(BEREICH[g])return{[g]:1};
  const kt=eintragVon(name);if(kt){const o={[MUS[kt.p][2]]:1};for(const m of kt.s)o[MUS[m][2]]=Math.max(o[MUS[m][2]]||0,.4);return o}
+ const fp=fertigVon(name);if(fp)return Object.fromEntries(fp.map(m=>[MUS[m][2],1]));
  const t=String(name).toLowerCase().replace(/drücken/g,'dr').replace(/(bein|knie)heben/g,'bauch').replace(/(bein|leg) ?curls?/g,'bein').replace(/schulterdr\S*/g,'schulter'),o={};
  for(const [r,w] of MUSKEL)if(r.test(t))for(const k in w)o[k]=Math.max(o[k]||0,w[k]);return o;
 }
@@ -2568,7 +2585,7 @@ $('train').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  else if(d.tport){real.prof={...real.prof,tport:d.tport};put('prof',null,{tport:d.tport});trNeuMal(b.id)}});
 function trMenue(o){
  const w=trainedOn(T)?null:workout(T),P=plaene(),pk=(x,hot)=>`<button class="card pick ${hot?'hot':''}" data-start="${esc(x)}"><span class="g">${hot?'<small>Heute geplant</small>':''}<h3>${esc(x)}</h3><small>${esc(inhalt(x))}</small></span>${hot?'<b>Los</b>':''}</button>`;
- const alt=alle().filter(x=>x!==w&&x!==TPN&&!names.includes(x)&&!P.some(p=>p.n===x)&&!ausVon(x)&&vorlage(x).length).slice(0,5);
+ const alt=alle().filter(x=>x!==w&&x!==TPN&&!names.includes(x)&&!P.some(p=>p.n===x)&&!ausVon(x)&&(!fertigVon(x)||Object.values(real.train).some(s=>s.name===x))&&vorlage(x).length).slice(0,5);
  o.innerHTML=`<div class="top"><h1>Training</h1><button class="home" data-close>Schließen</button></div>
  ${w&&w!==TPN?pk(w,true):''}${tplanKarte(w===TPN,!!w&&w!==TPN)}<button class="card pick" id="leerstart"><span class="g"><h3>Leeres Workout starten</h3><small>Name und Satzpausen festlegen, Übungen selbst wählen</small></span></button>
  <h2>Meine Trainingspläne</h2>${P.map(p=>`<div class="card planz"><button class="zl g" data-start="${esc(p.n)}"><b>${esc(p.n)}</b><small>${esc(exText(p.ex||[],e=>e.n)||'Noch keine Übungen')}</small><small>${pauseText(p.pa)}${p.frei?', mit Freunden geteilt':''}</small></button><button class="ghost edit" data-planaend="${esc(p.id)}" aria-label="${esc(p.n)} ändern">Ändern</button></div>`).join('')||`<div class="card">${leerBild('Noch kein eigener Plan','Stell dir einen aus der Übungsliste zusammen. Du kannst ihn danach auch im Kalender einplanen.')}</div>`}
