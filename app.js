@@ -1534,6 +1534,8 @@ const kopfZ=(t,x='')=>`<div class="top"><button class="home" id="ezur">Zurück</
 const SVG_CODE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>';
 const mSumme=x=>`<div class="big"><span class="num">${de(x.e)}</span><span>kcal</span></div><div class="mac">${[['p','Eiweiß'],['k','Kohlenhydrate'],['f','Fett']].map(([c,t])=>`<div><small>${t}</small><b><i class="pk" style="background:var(--${c})"></i>${de(x[c],1)} g</b></div>`).join('')}</div>`;
 const mZeilen=(l,art)=>`<ul class="rows">${l.map((m,i)=>`<li><button class="zl g" ${art==='bau'?`data-bi="${i}"`:`data-eintrag="${esc(m.id)}"`}><b>${esc(m.n)}</b><small>${m.r?mengeText(m.g,m.u)+', ':''}${de(kc(m))} kcal${m.mk?', '+esc(m.mk):''}</small></button><button class="x" ${art==='bau'?`data-bx="${i}"`:`data-ex="${esc(m.id)}"`} aria-label="${esc(m.n)} löschen">×</button></li>`).join('')}</ul>`;
+/* Kalorien aus einer Beschreibung. Gibt es nur in der Web-App, denn die Schätzung läuft über deren Server */
+const kiDa=()=>window.GBWEB?.schaetzen,SVG_KI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M13 7l4 4"/></svg>';
 /* Eine Mahlzeit des Tages */
 function mahlSheet(s){
  const l=meals(s.tag).filter(m=>s.t?m.t===s.t:!MAHL.some(x=>x[0]===m.t)),g=s.t?meals(key(add(unkey(s.tag),-1))).filter(m=>m.t===s.t):[],o=diff(unkey(s.tag));
@@ -1541,7 +1543,7 @@ function mahlSheet(s){
  <button class="card kcal" id="enaehr" aria-label="Genaue Nährwerte ansehen">${mSumme(summe(l))}<small class="mehr">Genaue Nährwerte ›</small></button>
  ${l.length?`<div class="card">${mZeilen(l)}</div>`:''}
  ${!s.t?'':`<button class="cta plusz" id="eoffen" aria-expanded="${!!s.offen}">+ Essen hinzufügen</button>
- ${s.offen?`<div class="wahl3"><label class="card scan">${SVG_CODE}<span>Strichcode</span><input type="file" id="ecode" accept="image/*" capture="environment" aria-label="Strichcode fotografieren"></label><button class="card" id="esuche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l5 5"/></svg><span>Suchen</span></button><button class="card" id="evor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Meine Mahlzeiten</span></button></div>`:''}
+ ${s.offen?`<div class="wahl3${kiDa()?' vier':''}">${kiDa()?`<button class="card" id="eki">${SVG_KI}<span>Beschreiben</span></button>`:''}<label class="card scan">${SVG_CODE}<span>Strichcode</span><input type="file" id="ecode" accept="image/*" capture="environment" aria-label="Strichcode fotografieren"></label><button class="card" id="esuche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l5 5"/></svg><span>Suchen</span></button><button class="card" id="evor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Meine Mahlzeiten</span></button></div>`:''}
  <p class="soft hint" id="cinfo" role="status">${esc(s.info||'')}</p>
  ${!l.length&&g.length?`<button class="ghost" id="ewie">Wie am Vortag (${de(summe(g).e)} kcal)</button>`:''}
  ${l.length?'<button class="ghost" id="emerk">Als eigene Mahlzeit speichern</button>':''}`}`;
@@ -1570,7 +1572,7 @@ function zurueckE(){const s=H.sheet;
  if(s.teil==='bau')return zeigE({teil:s.bauVon||'vor',bau:null},'ezur');
  zeigE({teil:'mahl'},'eoffen')}
 function essenSheet(s){
- const t={naehr:naehrSheet,mahl:mahlSheet,menge:mengeSheet,neu:neuesSheet,vor:vorSheet,bau:bauSheet}[s.teil];if(t)return t(s);
+ const t={naehr:naehrSheet,mahl:mahlSheet,ki:kiSheet,menge:mengeSheet,neu:neuesSheet,vor:vorSheet,bau:bauSheet}[s.teil];if(t)return t(s);
  setTimeout(malTreffer);
  return `<div class="top"><button class="home" id="ezur">Zurück</button><small id="estand" role="status"></small></div><h1>${s.bau?'Lebensmittel hinzufügen':mahlName(s.t)}</h1>
  <div class="suchz"><input id="eq" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" maxlength="60" placeholder="Essen oder Marke" aria-label="Lebensmittel suchen" value="${esc(s.q)}"><label class="scan">${SVG_CODE}<span>Strichcode</span><input type="file" id="ecode" accept="image/*" capture="environment" aria-label="Strichcode fotografieren"></label></div>
@@ -1603,6 +1605,26 @@ function neuesSheet(s){
  <details ${['gs','zu','ba','sa'].some(k=>v[k])?'open':''}><summary>Mehr Angaben (freiwillig)</summary><div class="two"><label for="en-gs">Gesättigte Fettsäuren (g)<input id="en-gs" inputmode="decimal" autocomplete="off" value="${x('gs')}"></label><label for="en-zu">Zucker (g)<input id="en-zu" inputmode="decimal" autocomplete="off" value="${x('zu')}"></label><label for="en-ba">Ballaststoffe (g)<input id="en-ba" inputmode="decimal" autocomplete="off" value="${x('ba')}"></label><label for="en-sa">Salz (g)<input id="en-sa" inputmode="decimal" autocomplete="off" value="${x('sa')}"></label></div></details>
  <p class="soft">Ohne Kalorien rechnet die App sie aus Eiweiß, Kohlenhydraten und Fett aus.</p><p class="err" id="perr" role="alert"></p><button class="cta">Weiter zur Menge</button></form>`;
 }
+/* s.ki: {n, txt, laedt, fehler, erg:{n,teile,fehlt}, w:{e,p,k,f} als Eingaben} */
+function kiSheet(s){
+ const f=s.ki,x=f.erg;
+ return `${kopfZ('Essen beschreiben')}<form class="card" id="kiform" novalidate><p class="soft">Die KI schätzt daraus die Kalorien. Je genauer du schreibst, desto besser wird es: Mengen, Zutaten, Öl und Soße.</p>
+ <label for="ki-n">Name des Gerichts<input id="ki-n" maxlength="60" autocomplete="off" placeholder="z. B. Hähnchen-Curry mit Reis" value="${esc(f.n)}"></label>
+ <label for="ki-txt">Beschreibung<textarea class="notz" id="ki-txt" rows="5" maxlength="500" placeholder="z. B. 200 g gekochter Reis, 150 g Hähnchenbrust, Soße mit Kokosmilch, 1 EL Öl">${esc(f.txt)}</textarea></label>
+ <p class="err" id="kierr" role="alert">${esc(f.fehler||'')}</p><button class="${x?'ghost':'cta'}${f.laedt?' laedt':''}" id="kilos" ${f.laedt?'disabled':''}>${f.laedt?'Wird geschätzt …':x?'Neu schätzen':'Kalorien schätzen'}</button>
+ <small>Name und Beschreibung gehen dafür an den KI-Dienst von Cloudflare, sonst nichts von dir.</small></form>
+ ${x?`<form class="card" id="kierg" novalidate><h2>${esc(f.n.trim()||x.n)}</h2><ul class="rows">${x.teile.map(t=>`<li><span class="zl g"><b>${esc(t.n)}</b><small>etwa ${de(t.g)} g, ${de(t.e)} kcal</small></span></li>`).join('')}</ul>
+ ${x.fehlt?`<p class="soft">Genauer wird es, wenn du dazuschreibst: ${esc(x.fehlt)}</p>`:''}<div class="two">${[['e','Kalorien (kcal)'],['p','Eiweiß (g)'],['k','Kohlenh. (g)'],['f','Fett (g)']].map(([k,t])=>`<label for="kw-${k}">${t}<input id="kw-${k}" inputmode="decimal" autocomplete="off" value="${esc(f.w[k])}"></label>`).join('')}</div>
+ <p class="soft">Das ist eine grobe Schätzung. Du kannst die Zahlen ändern.</p><p class="err" id="perr" role="alert"></p><button class="cta">Eintragen</button></form>`:''}`;
+}
+async function kiSchaetzen(){const s=H.sheet,f=s.ki;if(f.laedt)return;if(!/\p{L}/u.test(f.n+f.txt)){$('kierr').textContent='Beschreib bitte, was du gegessen hast.';$('ki-txt').focus();return}
+ f.laedt=true;f.fehler='';f.erg=null;document.activeElement?.blur?.();neuSheet('');
+ let x=null;try{x=await kiDa()(f.n.trim(),f.txt.trim())}catch(e){f.fehler=e.message}
+ f.laedt=false;if(x){const z=summe(x.teile);f.erg=x;f.w={e:String(Math.round(z.e)),p:zahlText(z.p),k:zahlText(z.k),f:zahlText(z.f)}}
+ if(H.sheet!==s||s.ki!==f||s.teil!=='ki')return;neuSheet('');(x?$('kierg'):$('kierr'))?.scrollIntoView({block:x?'start':'center',behavior:calm.matches?'instant':'smooth'})}
+function kiEintragen(){const s=H.sheet,f=s.ki,w={};
+ for(const [k,t,max] of [['e','Kalorien',9999],['p','Eiweiß',999],['k','Kohlenhydrate',999],['f','Fett',999]]){const r=String(f.w[k]).trim().replace(',','.')||'0';if(!/^\d+(\.\d+)?$/.test(r)||+r>max||(k==='e'&&!+r)){$('perr').textContent=`${t}: Bitte prüf die Zahl.`;$('kw-'+k).focus();return}w[k]=+r}
+ const n=(f.n.trim()||f.erg.n).replace(/\s+/g,' ').slice(0,60);esse([eintrag({n,mk:'KI-Schätzung',u:'Portion',je:1,r:[w.e,w.p,w.k,w.f]},1,s.t)],s.tag);zeigE({teil:'mahl',offen:false,ki:null},'eoffen');toast(`${n} eingetragen`)}
 const zeigE=(d,fokus)=>{Object.assign(H.sheet,d);sheet();$('sheet').scrollTop=0;$(fokus)?.focus({preventScroll:true})};
 const waehle=(s,g)=>zeigE({von:H.sheet.teil==='mahl'?'mahl':'suche',teil:'menge',food:s,g:zahlText(g),info:'',code:''},'ezur');
 /* In den Tag oder in die Mahlzeit, die gerade zusammengestellt wird */
@@ -1720,6 +1742,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.id==='eoffen'){s.offen=!s.offen;neuSheet('eoffen')}
  else if(b.id==='enaehr')zeigE({teil:'naehr'},'ezur');
  else if(b.id==='esuche')zeigE({teil:'suche',info:''},'eq');
+ else if(b.id==='eki')zeigE({teil:'ki',info:'',ki:{n:'',txt:'',w:{}}},'ki-n');
  else if(b.id==='evor')zeigE({teil:'vor',vt:s.t},'ezur');
  else if(b.id==='ewie'){esse(meals(key(add(unkey(s.tag),-1))).filter(m=>m.t===s.t).map(({id,...m})=>m),s.tag);toast(`${mahlName(s.t)} übernommen`)}
  else if(b.id==='emerk')zeigE({teil:'bau',bauVon:'mahl',bau:{n:'',t:s.t,z:meals(s.tag).filter(m=>m.t===s.t).map(({id,...m})=>m)}},'eb-n');
@@ -1750,13 +1773,15 @@ document.addEventListener('input',e=>{const t=e.target,s=H.sheet;if(!s)return;
  if(t.id==='eq'){s.q=t.value;clearTimeout(suchT);suchT=setTimeout(malTreffer,120)}
  else if(t.id==='eg'){s.g=t.value;malMenge()}
  else if(t.id.startsWith('en-')){s.neu[t.id.slice(3)]=t.value;$('perr').textContent=''}
+ else if(t.id==='ki-n'||t.id==='ki-txt')s.ki[t.id.slice(3)]=t.value;
+ else if(t.id.startsWith('kw-')){s.ki.w[t.id.slice(3)]=t.value;$('perr').textContent=''}
  else if(t.id==='eb-n'){s.bau.n=t.value;$('perr').textContent=''}
  else if(t.dataset.sp){s.sv[t.dataset.sp]=t.value;$('perr').textContent=''}
  else if(t.dataset.zi){s.z[t.dataset.zi]=t.value;$('zerg').innerHTML=zielErg(s.z);$('perr').textContent=''}
 });
 document.addEventListener('change',e=>{const f=e.target.id==='ecode'&&e.target.files[0];if(f){fotoCode(f);e.target.value=''}});
 document.addEventListener('keydown',e=>{if(e.target.id==='eq'&&e.key==='Enter')e.target.blur()});
-document.addEventListener('submit',e=>{const i=e.target.id;if(i==='gform')speichereMenge();else if(i==='nsform')speichereNeu();else if(i==='zform')zielSpeichern();else if(i==='bform')bauSpeichern();
+document.addEventListener('submit',e=>{const i=e.target.id;if(i==='gform')speichereMenge();else if(i==='nsform')speichereNeu();else if(i==='zform')zielSpeichern();else if(i==='bform')bauSpeichern();else if(i==='kiform')kiSchaetzen();else if(i==='kierg')kiEintragen();
  else if(i==='spform'){const s=H.sheet,v=s.sv,n=v.n.trim().replace(/\s+/g,' ');if(!n){$('perr').textContent='Trag bitte einen Namen ein.';$('sp-n').focus()}else if(!PH.some(([p])=>v.z[p]))$('perr').textContent='Wähl bitte mindestens eine Tageszeit.';else commit([[['echt','supp',s.id||'n'+eId()],{n,m:v.m.trim(),z:Object.fromEntries(PH.map(([p])=>[p,!!v.z[p]])),d:real.supp[s.id]?.d||key(T)}]],'Gespeichert')}});
 /* ---------- Trinken ---------- */
 /* days/<tag>: tr = getrunken in ml, wt = Wetter 0 bis 2. app/trink {ziel: eigenes Ziel in ml oder null}.

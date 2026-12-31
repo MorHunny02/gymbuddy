@@ -1,5 +1,5 @@
 // Hält die App auf dem Gerät bereit, damit sie auch ohne Internet startet. Daten vom Server laufen hier nie durch.
-const V = '8b0dadfb00da', FEST = ["./", "schrift.css?v=3360ed3c7b", "farben.css?v=58a6270ee0", "marke.css?v=ef837f1755", "fein.css?v=4b6b58eb6f", "web.css?v=56a07bcf9d", "farben.js?v=c0d745d2a8", "uebungen.js?v=92b23e2fd5", "gym.js?v=248ae368e6", "konfig.js?v=9bc4cb77e8", "konto.js?v=1b8a18161f", "app.js?v=08da916765", "icon.svg", "logo.svg", "manifest.webmanifest", "symbol-180.png"];
+const V = 'f8efa32329d2', FEST = ["./", "schrift.css?v=3360ed3c7b", "farben.css?v=58a6270ee0", "marke.css?v=ef837f1755", "fein.css?v=4b6b58eb6f", "web.css?v=56a07bcf9d", "farben.js?v=c0d745d2a8", "uebungen.js?v=92b23e2fd5", "gym.js?v=248ae368e6", "konfig.js?v=9bc4cb77e8", "konto.js?v=9eed3b64fc", "app.js?v=8996205e7c", "icon.svg", "logo.svg", "manifest.webmanifest", "symbol-180.png"];
 self.addEventListener('install', (e) => e.waitUntil(caches.open('gb-' + V).then((c) => c.addAll(FEST.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((l) => Promise.all(l.filter((k) => k.startsWith('gb-') && k !== 'gb-' + V).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
